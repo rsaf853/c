@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>gallery</title>
+<title>체스.online</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.min.css">
 <style>
 :root{--bg:#fff;--fg:#000;--mut:#8f8f8f;--line:#e4e4e4;--soft:#f4f4f4;--sans:"Pretendard JP Variable",Pretendard,-apple-system,system-ui,sans-serif}
@@ -36,7 +36,30 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:poi
 #lg form{background:var(--bg);padding:24px;width:min(320px,90vw);display:grid;gap:10px;border:1px solid var(--fg)}
 #lg input{border:1px solid var(--line);background:none;padding:8px}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:6px 14px;z-index:20;display:none}
+/* 첫 화면(체스.online): 사진을 꾹 누르면 갤러리로 */
+#splash{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;touch-action:none;transition:opacity .4s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#splash img{display:block;max-width:min(80vw,560px);max-height:80vh;object-fit:contain;border:1px solid var(--fg);-webkit-touch-callout:none;-webkit-user-drag:none}
+#splash.out{opacity:0;pointer-events:none}
+html:has(#splash){overflow:hidden}
 </style></head><body>
+<div id="splash"><img id="pic" alt="꾹 눌러서 들어가기" draggable="false" tabindex="0"></div>
+<script>
+(()=>{
+ const images=["images/click.png","images/click3.png"];
+ const HOLD=3000; /* 누르고 있어야 하는 시간(ms) */
+ const sp=document.getElementById('splash'),pic=document.getElementById('pic');
+ let timer,x=0,y=0;
+ const enter=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
+ const cancel=()=>{clearTimeout(timer)};
+ pic.onerror=()=>sp.remove(); /* 사진을 못 불러오면 바로 갤러리 */
+ pic.src=images[Math.floor(Math.random()*images.length)];
+ pic.onpointerdown=e=>{if(e.button)return;cancel();x=e.clientX;y=e.clientY;timer=setTimeout(enter,HOLD)};
+ pic.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>12)cancel()};
+ pic.onpointerup=pic.onpointerleave=pic.onpointercancel=cancel;
+ pic.onkeydown=e=>{if(e.key==='Enter')enter()};
+ sp.oncontextmenu=e=>e.preventDefault(); /* 길게 눌렀을 때 저장 메뉴 막기 */
+})();
+</script>
 <main id="grid"></main>
 <button id="adm" aria-label="login"><i></i></button>
 <button id="fab" hidden aria-label="새 글">+</button>

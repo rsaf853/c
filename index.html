@@ -100,7 +100,7 @@ $('#vdel').onclick=async()=>{if(!cur||!confirm('삭제할까요?'))return;
  await sb.storage.from('img').remove(paths.filter(Boolean));$('#vo').classList.remove('on');load()};
 
 /* 에디터 열기 / 닫기 (열 때마다 새로 로드) */
-$('#fab').onclick=()=>{$('#ed').src='editor.html';$('#edw').classList.add('on')};
+$('#fab').onclick=()=>{$('#ed').src='https://edit.e4e5.uk';$('#edw').classList.add('on')};
 const closeEd=()=>{$('#edw').classList.remove('on');$('#ed').src='about:blank'};
 $('#edx').onclick=()=>{if(confirm('작성 중인 내용은 저장되지 않아요. 닫을까요?'))closeEd()};
 

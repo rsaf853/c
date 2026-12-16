@@ -1,19 +1,45 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>체스.online</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #000; }
-    body { display: flex; align-items: center; justify-content: center; }
-    img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    :root {
+      --bg: #fff;
+      --line: #000;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000;
+        --line: #fff;
+      }
+    }
+    * { border-radius: 0; box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    img {
+      display: block;
+      max-width: min(90vw, 640px);
+      max-height: 90vh;
+      object-fit: contain;
+      border: 1px solid var(--line);
+    }
   </style>
 </head>
 <body>
   <img id="pic" alt="">
   <script>
-    const images = ["click.png", "click2.png"];
+    const images = ["images/click.png", "images/click2.png", "images/click3.png", "images/click4.png"];
     document.getElementById("pic").src =
       images[Math.floor(Math.random() * images.length)];
   </script>

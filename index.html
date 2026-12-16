@@ -1,50 +1,104 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>체스.online</title>
-  <style>
-    :root {
-      --bg: #fff;
-      --line: #000;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #000;
-        --line: #fff;
-      }
-    }
-    * { border-radius: 0; box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      height: 100%;
-      background: var(--bg);
-    }
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    img {
-      display: block;
-      max-width: min(80vw, 560px);
-      max-height: 80vh;
-      object-fit: contain;
-      border: 1px solid var(--line);
-    }
-  </style>
-</head>
-<body>
-  <img id="pic" alt="">
-  <script>
-    const images = [
-      "images/click.png",
-      "images/click3.png",
-    ];
-    document.getElementById("pic").src =
-      images[Math.floor(Math.random() * images.length)];
-  </script>
-</body>
-</html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>gallery</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.min.css">
+<style>
+:root{--bg:#fff;--fg:#000;--mut:#8f8f8f;--line:#e4e4e4;--soft:#f4f4f4;--sans:"Pretendard JP Variable",Pretendard,-apple-system,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#fff;--mut:#777;--line:#2a2a2a;--soft:#0e0e0e}}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 14px/1.6 var(--sans);letter-spacing:-.03em}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer}
+#adm{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:20px;height:20px;border:0;background:none;color:var(--fg);display:grid;place-items:center;padding:0;z-index:6;opacity:0;transition:opacity .2s}
+#adm i{width:7px;height:7px;border:1px solid currentColor;background:var(--bg)}
+#adm:hover,#adm:focus-visible{opacity:1}#adm.on{opacity:.5}#adm.on i{background:currentColor}
+.bt{border:1px solid var(--line);background:none;padding:3px 11px}.bt:hover{border-color:var(--fg)}
+/* 핀터레스트식 masonry: CSS columns */
+#grid{columns:2;column-gap:10px;padding:16px 16px 80px}
+@media(min-width:700px){#grid{columns:3;column-gap:12px;padding:28px 28px 90px}}
+@media(min-width:1100px){#grid{columns:5;column-gap:14px;padding:40px 40px 100px}}
+.c{break-inside:avoid;margin:0 0 10px;position:relative;cursor:pointer;background:var(--soft)}
+.c img{display:block;width:100%;height:auto}
+.c .n{position:absolute;right:6px;top:6px;background:var(--fg);color:var(--bg);font-size:11px;padding:0 6px}
+.c .t{padding:6px 2px 0;font-size:12px;color:var(--mut);background:var(--bg)}
+.empty{padding:80px 20px;text-align:center;color:var(--mut)}
+#fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:34px;height:34px;border:0;background:var(--fg);color:var(--bg);font-size:20px;line-height:1;z-index:6;padding:0}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column}
+.ov.on{display:flex}
+.ov .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);gap:8px}
+#ed{flex:1;border:0;width:100%}
+#vw{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#vw::-webkit-scrollbar{display:none}
+#vw img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;scroll-snap-stop:always}
+#lg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:12;display:none;place-items:center}
+#lg.on{display:grid}
+#lg form{background:var(--bg);padding:24px;width:min(320px,90vw);display:grid;gap:10px;border:1px solid var(--fg)}
+#lg input{border:1px solid var(--line);background:none;padding:8px}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:6px 14px;z-index:20;display:none}
+</style></head><body>
+<main id="grid"></main>
+<button id="adm" aria-label="login"><i></i></button>
+<button id="fab" hidden aria-label="새 글">+</button>
+
+<div class="ov" id="edw"><div class="bar"><span>NEW POST</span><button class="bt" id="edx">CLOSE</button></div><iframe id="ed" title="editor"></iframe></div>
+<div class="ov" id="vo"><div class="bar"><span id="vt"></span><span id="vnv"><button class="bt" id="vp">‹</button> <span id="vn"></span> <button class="bt" id="vnx">›</button> <button class="bt" id="vdel" hidden>DELETE</button> <button class="bt" id="vx">CLOSE</button></span></div><div id="vw"></div></div>
+<div id="lg"><form id="lf"><b>LOGIN</b><input name="email" type="email" placeholder="email" required autocomplete="username"><input name="pw" type="password" placeholder="password" required autocomplete="current-password"><button class="bt">SIGN IN</button><button type="button" class="bt" id="lc">CANCEL</button></form></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ▼ 본인 Supabase 프로젝트 값으로 교체 (anon/publishable key는 공개돼도 안전) */
+const SB_URL='https://gawuxuoenxvrjvvfjvqo.supabase.co',SB_KEY='sb_publishable_FcYS4IcZL8Ku9DAU6162TA_NxcdwTMi';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+let admin=false,posts=[],cur=null;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function load(){
+ const r=await sb.from('posts').select('*').order('created_at',{ascending:false});
+ if(r.error){$('#grid').innerHTML='<p class="empty">불러오지 못했어요: '+esc(r.error.message)+'</p>';return}
+ posts=r.data;paint()}
+function paint(){
+ $('#grid').innerHTML=posts.length?posts.map((p,i)=>`<figure class="c" data-i="${i}"><img src="${esc(p.urls[0])}" loading="lazy" alt="">${p.urls.length>1?`<span class="n">${p.urls.length}</span>`:''}${p.title?`<figcaption class="t">${esc(p.title)}</figcaption>`:''}</figure>`).join(''):'<p class="empty">아직 글이 없어요</p>'}
+$('#grid').onclick=e=>{const c=e.target.closest('.c');if(!c)return;cur=posts[+c.dataset.i];
+ $('#vt').textContent=cur.title||'';$('#vw').innerHTML=cur.urls.map(u=>`<img src="${esc(u)}" alt="">`).join('');
+ $('#vdel').hidden=!admin;const m=cur.urls.length>1;$('#vp').hidden=$('#vn').hidden=$('#vnx').hidden=!m;$('#vo').classList.add('on');vw.scrollLeft=0;vNum()};
+
+const vw=$('#vw'),vIdx=()=>Math.round(vw.scrollLeft/vw.clientWidth),vGo=d=>vw.scrollBy({left:d*vw.clientWidth,behavior:'smooth'});
+const vNum=()=>{$('#vn').textContent=cur?(vIdx()+1)+' / '+cur.urls.length:''};
+vw.addEventListener('scroll',vNum);$('#vp').onclick=()=>vGo(-1);$('#vnx').onclick=()=>vGo(1);
+addEventListener('keydown',e=>{if(!$('#vo').classList.contains('on'))return;if(e.key==='ArrowRight')vGo(1);else if(e.key==='ArrowLeft')vGo(-1);else if(e.key==='Escape')$('#vo').classList.remove('on')});
+$('#vx').onclick=()=>$('#vo').classList.remove('on');
+$('#vdel').onclick=async()=>{if(!cur||!confirm('삭제할까요?'))return;
+ const paths=cur.urls.map(u=>decodeURIComponent(u.split('/img/')[1]||''));
+ const r=await sb.from('posts').delete().eq('id',cur.id);if(r.error)return toast(r.error.message);
+ await sb.storage.from('img').remove(paths.filter(Boolean));$('#vo').classList.remove('on');load()};
+
+/* 에디터 열기 / 닫기 (열 때마다 새로 로드) */
+$('#fab').onclick=()=>{$('#ed').src='editor.html';$('#edw').classList.add('on')};
+const closeEd=()=>{$('#edw').classList.remove('on');$('#ed').src='about:blank'};
+$('#edx').onclick=()=>{if(confirm('작성 중인 내용은 저장되지 않아요. 닫을까요?'))closeEd()};
+
+/* 에디터가 POST를 누르면: 이미지 업로드 → posts에 한 줄 저장 */
+addEventListener('message',async e=>{
+ const d=e.data;if(!d||d.type!=='post'||!admin)return;
+ try{const urls=[],stamp=Date.now().toString(36);
+  for(let i=0;i<d.files.length;i++){const path=`${stamp}_${i+1}.png`;
+   const u=await sb.storage.from('img').upload(path,d.files[i],{contentType:'image/png'});if(u.error)throw u.error;
+   urls.push(sb.storage.from('img').getPublicUrl(path).data.publicUrl)}
+  const r=await sb.from('posts').insert({title:d.title||'',urls});if(r.error)throw r.error;
+  closeEd();toast('POSTED');load()}
+ catch(x){toast('실패: '+(x.message||x));e.source&&e.source.postMessage({type:'post-done'},'*')}});
+
+/* 로그인 */
+$('#adm').onclick=async()=>{if(admin){await sb.auth.signOut();return}$('#lg').classList.add('on')};
+$('#lc').onclick=()=>$('#lg').classList.remove('on');
+$('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+ const r=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('pw')});
+ if(r.error)return toast(r.error.message);$('#lg').classList.remove('on')};
+/* 주의: onAuthStateChange 콜백 안에서 supabase 호출을 await 하지 말 것 (e4e5와 동일한 교착 방지) */
+sb.auth.onAuthStateChange((_ev,s)=>{admin=!!s;$('#fab').hidden=!admin;$('#adm').classList.toggle('on',admin)});
+load();
+</script></body></html>
